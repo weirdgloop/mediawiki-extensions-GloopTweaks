@@ -52,12 +52,13 @@ function wfStaticMain() {
 	}
 
 	// Keep track of how well the requests are being cached.
-	$stats = MediaWiki\MediaWikiServices::getInstance()->getStatsdDataFactory();
+	$stats = MediaWiki\MediaWikiServices::getInstance()->getStatsFactory()->withComponent( 'GloopTweaks' );
+	$counter = $stats->getCounter( 'static_requests_total' );
 
 	// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged
 	$stat = @stat( $filePath );
 	if ( !$stat ) {
-		$stats->increment( 'wglstatic.notfound' );
+		$counter->setLabel( 'outcome', 'notfound' )->increment();
 		wfStaticShowError( 404 );
 		return;
 	}
@@ -70,7 +71,7 @@ function wfStaticMain() {
 
 	// No hash was provided, since that is unusual for static resources, cache it for a day.
 	if ( !$urlHash ) {
-		$stats->increment( 'wglstatic.nohash' );
+		$counter->setLabel( 'outcome', 'nohash' )->increment();
 		header( 'Cache-Control: public, max-age=86400, must-revalidate, s-maxage=86400, stale-while-revalidate=300' );
 	} else {
 		// Otherwise either short cache if it is a mismatch, or immutable if it matches or wouldn't be produced by MW.
@@ -79,11 +80,11 @@ function wfStaticMain() {
 
 		// If the hash is invalid, or it matches, it'll never change, so treat it as immutable.
 		if ( !$validHash || $urlHash === $fileHash ) {
-			$stats->increment( 'wglstatic.immutable' );
+			$counter->setLabel( 'outcome', 'immutable' )->increment();
 			header( 'Cache-Control: public, max-age=31536000, immutable' );
 		} else {
 			// Otherwise, it mismatched, so make sure the resource stays reasonably fresh.
-			$stats->increment( 'wglstatic.mismatch' );
+			$counter->setLabel( 'outcome', 'mismatch' )->increment();
 			header( 'Cache-Control: public, max-age=0, must-revalidate, s-maxage=60, stale-while-revalidate=60' );
 		}
 	}
