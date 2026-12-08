@@ -10,6 +10,7 @@ use MediaWiki\Api\Hook\APIAfterExecuteHook;
 use MediaWiki\Cache\Hook\MessageCacheFetchOverridesHook;
 use MediaWiki\Config\Config;
 use MediaWiki\Content\Content;
+use MediaWiki\Content\CssContent;
 use MediaWiki\Content\Hook\ContentAlterParserOutputHook;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Deferred\CdnCacheUpdate;
@@ -758,7 +759,9 @@ EOD
 	public function onContentAlterParserOutput( $content, $title, $parserOutput ): void {
 		// For each file referenced using filepath:// in a CSS page, add a file backlink.
 		if ( $content->getModel() === CONTENT_MODEL_CSS ) {
-			$text = $parserOutput->getContentHolderText();
+			/** @var CssContent $content $text */
+			'@phan-var CssContent $content';
+			$text = $content->getText();
 
 			/* @see CSSMin::getUrlRegex */
 			$urlRegex = 'url\(\s*+(?:' .
