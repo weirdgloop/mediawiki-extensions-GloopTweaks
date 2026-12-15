@@ -30,6 +30,9 @@
 			"i18n/temporary"
 		]
 	},
+	"ExtensionMessagesFiles": {
+		"GloopTweaksMagic": "GloopTweaks.i18n.magic.php"
+	},
 	"requires": {
 		"MediaWiki": ">= 1.47.0"
 	},
